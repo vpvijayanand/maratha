@@ -1,0 +1,218 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum SubscriptionTier {
+  BASIC
+  SILVER
+  GOLD
+  PLATINUM
+}
+
+enum ProfileStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum MaritalStatus {
+  NEVER_MARRIED
+  DIVORCED
+  WIDOWED
+}
+
+enum FoodPreference {
+  VEGETARIAN
+  NON_VEGETARIAN
+  EGGETARIAN
+}
+
+enum FamilyType {
+  JOINT
+  NUCLEAR
+}
+
+model User {
+  id            String           @id @default(cuid())
+  name          String
+  nameTamil     String?
+  email         String           @unique
+  passwordHash  String
+  phone         String?
+  role          Role             @default(USER)
+  subscription  SubscriptionTier @default(BASIC)
+  avatar        String?
+  isVerified    Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+  lastActive    DateTime         @default(now())
+  profile       Profile?
+  sentMessages  ChatMessage[]    @relation("SentMessages")
+  receivedMessages ChatMessage[] @relation("ReceivedMessages")
+  notifications Notification[]
+  newsAuthored  NewsPost[]       @relation("AuthoredNews")
+
+  @@map("users")
+}
+
+model Profile {
+  id             String        @id @default(cuid())
+  userId         String        @unique
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status         ProfileStatus @default(PENDING)
+
+  gender         Gender
+  dateOfBirth    DateTime
+  maritalStatus  MaritalStatus @default(NEVER_MARRIED)
+  motherTongue   String        @default("Tamil")
+  religion       String        @default("Hindu")
+
+  heightCm       Int
+  weightKg       Int?
+  complexion     String?
+  foodPreference FoodPreference @default(VEGETARIAN)
+  bodyType       String?
+
+  education      String?
+  fieldOfStudy   String?
+  institution    String?
+  profession     String?
+  company        String?
+  designation    String?
+  workLocation   String?
+  annualIncome   String?
+
+  country        String        @default("India")
+  state          String        @default("Tamil Nadu")
+  city           String
+  nativePlace    String?
+  willingToRelocate String?
+
+  birthTime      String?
+  birthPlace     String?
+  lagna          String?
+  rasi           String?
+  rasiTamil      String?
+  natchathiram   String?
+  natchathiramTamil String?
+  padam          Int?
+  rasiChart      Json?
+  navamsaChart   Json?
+
+  familyType     FamilyType?
+  fatherName     String?
+  fatherOccupation String?
+  motherName     String?
+  motherOccupation String?
+  siblings       String?
+  familyStatus   String?
+  familyValues   String?
+
+  expAgeMin      Int?
+  expAgeMax      Int?
+  expHeightMin   Int?
+  expHeightMax   Int?
+  expEducation   String?
+  expLocation    String?
+  expDiet        String?
+
+  about          String?
+  photos         String[]      @default([])
+  matchScore     Int           @default(0)
+  completeness   Int           @default(0)
+  isPremium      Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@map("profiles")
+}
+
+model ChatMessage {
+  id          String   @id @default(cuid())
+  senderId    String
+  receiverId  String
+  text        String
+  read        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  sender      User     @relation("SentMessages", fields: [senderId], references: [id])
+  receiver    User     @relation("ReceivedMessages", fields: [receiverId], references: [id])
+
+  @@index([senderId, receiverId])
+  @@map("chat_messages")
+}
+
+model NewsPost {
+  id           String   @id @default(cuid())
+  title        String
+  titleTamil   String
+  content      String
+  contentTamil String
+  category     String
+  image        String?
+  tags         String[] @default([])
+  authorId     String
+  author       User     @relation("AuthoredNews", fields: [authorId], references: [id])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("news_posts")
+}
+
+model LearningArticle {
+  id           String   @id @default(cuid())
+  title        String
+  titleTamil   String
+  content      String
+  contentTamil String
+  category     String
+  image        String?
+  tags         String[] @default([])
+  readTimeMin  Int      @default(5)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("learning_articles")
+}
+
+model Advertisement {
+  id           String   @id @default(cuid())
+  title        String
+  titleTamil   String
+  description  String
+  image        String?
+  type         String
+  startDate    DateTime
+  endDate      DateTime
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  @@map("advertisements")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("notifications")
+}
